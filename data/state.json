@@ -66375,6 +66375,16 @@
       "proposed": {},
       "status": "pending",
       "at": "2026-12-02T01:42:37.564Z"
+    },
+    {
+      "id": "38da020d-d0e5-45a5-8f8d-ceadc9fe832f",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "curated-ti-01-031",
+      "type": "problem",
+      "note": "Não é ti",
+      "proposed": {},
+      "status": "pending",
+      "at": "2026-12-02T01:43:12.560Z"
     }
   ],
   "tombstones": {
