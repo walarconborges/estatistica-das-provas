@@ -66339,6 +66339,16 @@
       "proposed": {},
       "status": "pending",
       "at": "2026-12-02T01:34:10.049Z"
+    },
+    {
+      "id": "8ebc0dfb-d0c9-4209-a08e-f5a46610b789",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "curated-health-03-025",
+      "type": "problem",
+      "note": "Erro de extração letra E e isso não é LP",
+      "proposed": {},
+      "status": "pending",
+      "at": "2026-12-02T01:39:46.393Z"
     }
   ],
   "tombstones": {
