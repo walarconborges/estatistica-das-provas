@@ -1019,8 +1019,8 @@ document.addEventListener('submit',async e=>{
   localStorage.setItem('estatistica-edital-cargo',currentFilter.editalCargo);
   if(['505',STUDY_CANDEIAS].includes(currentFilter.editalCargo)&&currentFilter.editalScope==='dentro'&&currentFilter.studyArea!=='original'&&!automaticAdaptationChecked)
    await refreshAutomaticAdaptations();
-  const beforeTerritory=filtered(state,profileId,currentFilter);
-  const candidates=eligibleSyllabusQuestions(beforeTerritory.filter(focusQuestion),currentFilter);
+  const beforeTerritory=filtered(state,profileId,currentFilter).filter(focusQuestion);
+  const candidates=eligibleSyllabusQuestions(beforeTerritory,currentFilter);
   const count=Math.max(1,Math.min(1000,Number(new FormData(form).get('count')||10)));
   if(form.id==='filter-form'){
     limitAvulsas=count;currentPool=prioritize(state,profileId,candidates).slice(0,count);refresh();return;
