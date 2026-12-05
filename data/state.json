@@ -97280,6 +97280,22 @@
       "answer": "E",
       "simulationId": "",
       "at": "2026-12-05T22:45:49.630Z"
+    },
+    {
+      "id": "4be5e8a4-31a9-4220-8170-ce0937a41c4d",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2019-ibade-pvh-039",
+      "answer": "E",
+      "simulationId": "",
+      "at": "2026-12-05T22:46:28.564Z"
+    },
+    {
+      "id": "c693fdcc-d1ae-483d-8d65-300e50101cfd",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2019-ibade-pvh-039",
+      "answer": "B",
+      "simulationId": "",
+      "at": "2026-12-05T22:46:40.783Z"
     }
   ],
   "simulations": [],
