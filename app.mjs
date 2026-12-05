@@ -25,8 +25,11 @@ const niceDate=x=>x?new Date(x).toLocaleDateString('pt-BR'):'—';
 let state;
 try{state=normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'))}catch{state=fresh()}
 expire(state);
+// Apenas professor e agente de secretaria escolar estão visíveis no estudo atual.
+// Provas dos demais cargos permanecem preservadas no estado sincronizado.
+const VISIBLE_STUDY_CARGOS=Object.freeze(['519-552','343']);
 const savedCargo=localStorage.getItem('estatistica-edital-cargo');
-const initialCargo=FOCUS_CARGOS.includes(savedCargo)&&savedCargo!=='240'?savedCargo:DEFAULT_CARGO;
+const initialCargo=VISIBLE_STUDY_CARGOS.includes(savedCargo)?savedCargo:DEFAULT_CARGO;
 let profileId=null,view='home',selectedSimId=null,currentFilter={studyArea:'candeias',editalCargo:initialCargo,editalScope:'dentro',matchLevel:'all'},currentPool=[],limitAvulsas=10,questionSearch='';
 let chartCargo=initialCargo===STUDY_CANDEIAS?DEFAULT_CARGO:initialCargo,chartArea='';
 let latestImportMessage='';
@@ -211,6 +214,7 @@ function focusExam(e){
  return /\b(professor|professora|professores|docente|pedagogo|pedagoga|pedagogia|magisterio|agente de secretaria escolar|secretario escolar|secretaria escolar|assistente de secretaria escolar|auxiliar de secretaria escolar|tecnico em secretaria escolar|tecnico de secretaria escolar)\b/.test(source);
 }
 function focusQuestion(q){return !!q&&focusExam(exam(q.examId));}
+function focusState(){return {...state,questions:state.questions.filter(focusQuestion)};}
 function focusSimulation(s){return !!s&&s.questionIds.every(id=>focusQuestion(question(id)));}
 function sim(id){return state.simulations.find(s=>s.id===id)}
 function chooseProfile(id){
@@ -374,17 +378,17 @@ function flagExplanation(qid){
 }
 
 function homeScreen(){
-  const s=stats(state,profileId),pending=state.simulations.filter(x=>x.profileId===profileId&&x.status==='pending');
+  const s=stats(focusState(),profileId),pending=state.simulations.filter(x=>x.profileId===profileId&&x.status==='pending'&&focusSimulation(x));
   return `<div class="between"><div>${headline('Olá, '+profileName(),'Seu histórico e o banco de questões compartilhado.')}</div></div>
   <div class="grid four">
-  ${infoTile(n(state.questions.filter(q=>q.status==='active').length),'Questões disponíveis')}
+  ${infoTile(n(state.questions.filter(q=>q.status==='active'&&focusQuestion(q)).length),'Questões disponíveis')}
   ${infoTile(n(s.correct),'Acertos atuais')}
   ${infoTile(n(s.wrong),'Erros atuais')}
   ${infoTile(pct(s.rate),'Aproveitamento respondido')}
   </div>
   <div class="grid two" style="margin-top:14px">
   <section class="card"><h2>Começar</h2><p>Escolha questões por assunto ou monte um simulado com a quantidade que desejar.</p><div class="actions">${btn('go-questions','Questões','primary')}${btn('go-sim','Criar simulado','secondary')}</div></section>
-  <section class="card"><h2>Suas atividades</h2><p>${pending.length} simulado(s) aguardando resposta; ${state.questions.filter(q=>q.status==='archived').length} questão(ões) arquivada(s).</p><div class="actions">${btn('show-pending','Simulados pendentes')}${btn('go-stats','Minhas estatísticas')}</div></section></div>
+  <section class="card"><h2>Suas atividades</h2><p>${pending.length} simulado(s) aguardando resposta; ${state.questions.filter(q=>q.status==='archived'&&focusQuestion(q)).length} questão(ões) arquivada(s).</p><div class="actions">${btn('show-pending','Simulados pendentes')}${btn('go-stats','Minhas estatísticas')}</div></section></div>
   <section class="card"><h2>Sobre os resultados</h2><p>As estatísticas consideram a última resposta válida por questão. Questões em branco não são erros nem acertos e permanecem disponíveis para novos exercícios. Questões anuladas ou arquivadas não entram no aproveitamento.</p></section>
   <div class="notice info">O site preserva seus registros neste aparelho e os sincroniza com o GitHub quando o serviço remoto está configurado. Verifique o indicador no topo.</div>`;
 }
@@ -488,13 +492,8 @@ function updateTopicChoices(form,name){
 function catalogPanelFilters(){
  const id=currentFilter.editalCargo||DEFAULT_CARGO;
  const cargoOptions='<div class="field"><label>Cargo / modo de estudo</label><select name="editalCargo">'+
-  '<optgroup label="Concursos em foco">'+
-  FOCUS_CARGOS.map(code=>{const x=CATALOGS[code];return '<option value="'+h(x.id)+'" '+(id===x.id?'selected':'')+'>'+h(x.id+' — '+x.cargo+(code==='240'?' — Saúde':' — SEMED'))+'</option>';}).join('')+
-  '</optgroup><optgroup label="Outras consultas">'+
-  '<option value="all" '+(id===STUDY_ALL?'selected':'')+'>Todos — banco geral sem edital</option>'+
-  '<option value="candeias" '+(id===STUDY_CANDEIAS?'selected':'')+'>Candeias do Jamari — histórico de conteúdos</option>'+
-  ['202','505'].map(code=>{const x=CATALOGS[code];return '<option value="'+h(code)+'" '+(id===code?'selected':'')+'>'+h(code+' — '+x.cargo+' (edital anterior)')+'</option>';}).join('')+
-  '</optgroup></select></div>';
+  VISIBLE_STUDY_CARGOS.map(code=>{const x=CATALOGS[code];return '<option value="'+h(x.id)+'" '+(id===x.id?'selected':'')+'>'+h(x.id+' — '+x.cargo+' — SEMED')+'</option>';}).join('')+
+  '</select></div>';
  if(id===STUDY_ALL){
   const ds=selectedValues(currentFilter.generalDisciplines||currentFilter.generalDiscipline);
   return '<fieldset class="field span-all syllabus-panel"><legend>Banco geral de questões</legend>'+
@@ -516,7 +515,7 @@ function catalogPanelFilters(){
  const ds=selectedValues(currentFilter.editalDisciplines||currentFilter.editalDisciplina);
  const topics=allTopics(id).filter(x=>!ds.length||ds.includes(x.discipline))
   .map(x=>({id:x.id,label:x.discipline+' — '+x.title}));
- const counts=subjectSummary(state.questions.filter(q=>q.status!=='archived'),exam,id).total;
+ const counts=subjectSummary(state.questions.filter(q=>q.status!=='archived'&&focusQuestion(q)),exam,id).total;
  const scope=normalizeEditalScope(currentFilter.editalScope);
  return '<fieldset class="field span-all syllabus-panel"><legend>Edital de referência</legend>'+
   '<div class="form-grid">'+cargoOptions+
@@ -631,10 +630,10 @@ function syllabusBadge(q){
 function syllabusStatistics(cargoId=currentFilter.editalCargo){
  if(cargoId===STUDY_ALL||cargoId===STUDY_CANDEIAS)return '';
  const id=cargoId||DEFAULT_CARGO,catalog=currentCatalog(id);
- const summary=subjectSummary(state.questions.filter(q=>q.status!=='archived'),exam,id);
+ const summary=subjectSummary(state.questions.filter(q=>q.status!=='archived'&&focusQuestion(q)),exam,id);
  const map=new Map();
  for(const q of state.questions){
-  if(q.status!=='active')continue;
+  if(q.status!=='active'||!focusQuestion(q))continue;
   const cls=classifyForCargo(q,exam(q.examId),id);
   if(cls.status!=='dentro'&&!(cls.status==='pendente'&&cls.topicId))continue;
   const o=outcome(state,profileId,q);
@@ -730,11 +729,11 @@ function examScreen(){
   ${archivedCount?`<details class="program-panel"><summary>Arquivo — ${archivedCount} questões em ${archived.length} provas</summary><p class="hint">Conteúdo preservado para consulta e impressão, sem novas respostas e sem participação nas estatísticas.</p>${archived.map(({e,archived:qs})=>`<div class="stat-line"><div><strong>${h(e.title)}</strong><div class="small-muted">${qs.length} questão(ões) arquivada(s)</div></div><div class="row">${btn('print-archived-exam','Imprimir arquivo','secondary',`data-id="${h(e.id)}"`)}</div></div>`).join('')}</details>`:''}`;
 }
 function statsScreen(){
-  const s=stats(state,profileId);
+  const s=stats(focusState(),profileId);
   const block=(title,rows)=>`<section class="card"><h2>${title}</h2>${rows.length?rows.map(r=>`<div class="stat-line"><div style="flex:1;min-width:0"><strong>${h(r.name)}</strong><div class="small-muted">${r.correct} acertos · ${r.wrong} erros · ${r.total} respondidas</div><div class="bar"><i style="width:${r.total?100*r.correct/r.total:0}%"></i></div></div><strong>${pct(r.total?100*r.correct/r.total:0)}</strong></div>`).join(''):empty('Ainda não há respostas para esta categoria.')}</section>`;
   return `${headline('Estatísticas de '+profileName(),'A última resposta válida de cada questão determina a situação atual.')}
   <div class="grid four">${infoTile(n(s.total),'Questões únicas respondidas')}${infoTile(n(s.correct),'Acertos')}${infoTile(n(s.wrong),'Erros')}${infoTile(pct(s.rate),'Aproveitamento')}</div>
-  ${renderDifficultyPie(state,profileId,chartCargo,chartArea,exam)}
+  ${renderDifficultyPie(focusState(),profileId,chartCargo,chartArea,exam,VISIBLE_STUDY_CARGOS)}
   ${syllabusStatistics(chartCargo)}
   <div class="grid two" style="margin-top:14px">${block('Por disciplina original',s.byDiscipline)}${block('Por assunto original',s.byTopic)}</div>
   <div class="notice info">Questões em branco não entram em acertos nem em erros; questões anuladas e arquivadas não entram nas estatísticas. Uma classificação secundária aprovada poderá integrar outra estatística de assunto sem duplicar a contagem geral.</div>`;
@@ -786,7 +785,7 @@ function updateQuestionFeedback(qid){
 function formsFilter(form){
  const f=new FormData(form);
  const fields=Object.fromEntries(['discipline','topic','banca','year','orgao','status','code','studyArea','editalCargo','editalScope','matchLevel'].map(k=>[k,String(f.get(k)||'')]));
- const cargo=fields.editalCargo||currentFilter.editalCargo||DEFAULT_CARGO;
+ const cargo=VISIBLE_STUDY_CARGOS.includes(fields.editalCargo)?fields.editalCargo:DEFAULT_CARGO;
  const multi=Object.fromEntries(['generalDisciplines','generalTopics','editalDisciplines','editalTopics','candeiasDisciplines','candeiasTopics']
   .map(name=>[name,f.getAll(name).map(String)]));
  return {...fields,...multi,editalCargo:cargo,editalScope:normalizeEditalScope(fields.editalScope),
@@ -1041,14 +1040,14 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const input=e.target;
   if(input.matches('select[name="statsCargo"]')){
-   chartCargo=[...Object.keys(CATALOGS),STUDY_ALL].includes(input.value)?input.value:STUDY_ALL;
+   chartCargo=VISIBLE_STUDY_CARGOS.includes(input.value)?input.value:DEFAULT_CARGO;
    chartArea='';refresh();return;
   }
   if(input.matches('select[name="statsArea"]')){
    chartArea=input.value;refresh();return;
   }
   if(input.matches('select[name="editalCargo"]')){
-    const next=[...Object.keys(CATALOGS),STUDY_ALL,STUDY_CANDEIAS].includes(input.value)?input.value:DEFAULT_CARGO;
+    const next=VISIBLE_STUDY_CARGOS.includes(input.value)?input.value:DEFAULT_CARGO;
     currentFilter={...currentFilter,editalCargo:next,studyArea:'candeias',matchLevel:'all',
      editalScope:'dentro',
      editalDisciplines:[],editalTopics:[],generalDisciplines:[],generalTopics:[],
