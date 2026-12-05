@@ -422,6 +422,8 @@ function inferProfessorClassification(q,exam){
   return denied('Norma jurídica não encontrada na lista de Legislação Educação.');
  }
  if(pedagogicalDiscipline){
+  if(/PROFESSOR.{0,200}FORMACAO|FORMACAO (?:MINIMA |EXIGIDA )?PARA (?:O )?MAGISTERIO|LICENCIATURA.*DOCENTE/.test(source))
+   return inside('legislacao-educacao',9,'Formação e habilitação para docência previstas na legislação educacional.');
   if(/EDUCACAO ESCOLAR COMPOE SE DE EDUCACAO BASICA|EDUCACAO BASICA E FORMADA POR|EDUCACAO BASICA E FORMADA PELOS/.test(source))
    return inside('especificos',3,'Organização e etapas da Educação Básica previstas também para Professor.');
   if(specificIndex>=0)return inside('especificos',specificIndex);
