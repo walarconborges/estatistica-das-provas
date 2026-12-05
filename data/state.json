@@ -65271,6 +65271,14 @@
       "answer": "A",
       "simulationId": "",
       "at": "2026-12-05T15:53:00.675Z"
+    },
+    {
+      "id": "71c9d118-84d0-4dea-bacd-490282ca3373",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "curated-ti-10-011",
+      "answer": "C",
+      "simulationId": "",
+      "at": "2026-12-05T15:58:06.323Z"
     }
   ],
   "simulations": [],
