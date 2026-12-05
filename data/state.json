@@ -97144,6 +97144,14 @@
       "answer": "D",
       "simulationId": "",
       "at": "2026-12-05T21:40:30.158Z"
+    },
+    {
+      "id": "31ff01af-479d-43f4-8698-999eaad6748a",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2015-cristiano-otoni-021",
+      "answer": "B",
+      "simulationId": "",
+      "at": "2026-12-05T22:06:27.499Z"
     }
   ],
   "simulations": [],
