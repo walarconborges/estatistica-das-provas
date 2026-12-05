@@ -97112,6 +97112,38 @@
       "answer": "E",
       "simulationId": "",
       "at": "2026-12-05T21:39:18.472Z"
+    },
+    {
+      "id": "746a2201-a57a-4526-9f3a-5ae4b9bc1236",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-039",
+      "answer": "A",
+      "simulationId": "",
+      "at": "2026-12-05T21:40:22.185Z"
+    },
+    {
+      "id": "b9e1eadc-f8c7-41f9-b5be-62acd6c25354",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-039",
+      "answer": "B",
+      "simulationId": "",
+      "at": "2026-12-05T21:40:25.954Z"
+    },
+    {
+      "id": "34281f84-3193-49d0-b1c5-db113d8c1837",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-039",
+      "answer": "B",
+      "simulationId": "",
+      "at": "2026-12-05T21:40:27.185Z"
+    },
+    {
+      "id": "2e6deb58-3e50-464c-bc4f-918c63308899",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-039",
+      "answer": "D",
+      "simulationId": "",
+      "at": "2026-12-05T21:40:30.158Z"
     }
   ],
   "simulations": [],
