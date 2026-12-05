@@ -1,7 +1,7 @@
 import {STORAGE_KEY,newId,fresh,normalizeState,parseExamText,parseKey,inferExamMetadata,completeExamMetadata,classify,classifyByExamDivision,repeatedSupportText,addExam,upgradeRecoveredExam,findPreviouslyImportedExam,recordAttempt,latestAnswer,outcome,stats,filtered,normalizeOutcomeSelection,prioritize,createSimulation,finishSimulation,simulationResult,expire,validAnswer} from './core.mjs?v=0.6.37';
 import {readPdf} from './pdf-import.mjs';
 import {chosenAnswerSection,parseGridKey,questionIntegrity,declaredQuestionCount,declaredAlternativeCount,inferredAlternativeCount} from './pdf-layout.mjs';
-import {createSyncClient} from './sync-client.mjs';
+import {createSyncClient} from './sync-client.mjs?v=0.6.54';
 import {STUDY_CONTEXT,eligibleForList} from './study-context.mjs';
 import {CATALOGS,FOCUS_CARGOS,DEFAULT_CARGO,currentCatalog,allTopics,classifyForCargo,subjectSummary,EDITAL_SCOPE_OPTIONS,normalizeEditalScope,inEditalScope,STUDY_ALL,STUDY_CANDEIAS,ALL_STUDY_DISCIPLINES,studyAllGroup,filterStudyAllQuestions,selectedValues,integratedTopicOptions,candeiasDisciplineOptions,candeiasTopicOptions,candeiasMatches,filterCandeiasQuestions} from './edital-classification.mjs?v=0.6.53';
 import {splitAssertionItems} from './assertion-guide.mjs?v=0.6.37';
@@ -43,10 +43,12 @@ const sync=createSyncClient({
  setState:remote=>{
   state=normalizeState(remote);expire(state);
   currentPool=currentPool.map(q=>state.questions.find(item=>item.id===q.id)).filter(q=>q&&q.status!=='archived'&&focusQuestion(q));
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{}
+  let persisted=true;
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{persisted=false;}
   if(profileId&&!state.profiles.some(p=>p.id===profileId)){profileId=null;showProfilePicker();}
   else if(profileId&&view!=='import')refresh();
   else if(!profileId)showProfilePicker();
+  return persisted;
  },
  notify:(status,error)=>{
   statusMessage=error||'';
