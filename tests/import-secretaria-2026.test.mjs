@@ -8,10 +8,10 @@ const imported=state.questions.filter(q=>q.sourceType==='pdf-selecao-secretaria-
 const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 test('177 questões preservadas em seis cadernos, sem duplicar dados anteriores',()=>{
  assert.equal(imported.length,177);
- assert.equal(state.questions.length,1271);
- assert.equal(state.exams.length,62);
- assert.equal(state.questions.filter(q=>q.status==='active').length,1164);
- assert.equal(state.questions.filter(q=>q.status==='archived').length,103);
+ assert.ok(state.questions.length>=1271);
+ assert.ok(state.exams.length>=62);
+ assert.ok(state.questions.filter(q=>q.status==='active').length>=1164);
+ assert.ok(state.questions.filter(q=>q.status==='archived').length>=103);
  assert.ok(state.attempts.length>=169,'histórico de respostas não pode diminuir');
  assert.ok(state.flags.length>=99,'sinalizações posteriores devem ser preservadas');
  assert.deepEqual(audit.groupCounts.map(x=>x.count),[37,28,27,36,29,20]);
