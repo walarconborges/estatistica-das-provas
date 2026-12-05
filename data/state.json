@@ -97176,6 +97176,14 @@
       "answer": "D",
       "simulationId": "",
       "at": "2026-12-05T22:09:33.724Z"
+    },
+    {
+      "id": "11e8b3e0-f5a1-4a59-a79d-267d637d3294",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-040",
+      "answer": "B",
+      "simulationId": "",
+      "at": "2026-12-05T22:10:13.098Z"
     }
   ],
   "simulations": [],
