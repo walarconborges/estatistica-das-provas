@@ -97224,6 +97224,14 @@
       "answer": "D",
       "simulationId": "",
       "at": "2026-12-05T22:40:15.983Z"
+    },
+    {
+      "id": "6c0741b6-48b9-4e3a-86e4-ef190074ff0c",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2013-itapipoca-045",
+      "answer": "A",
+      "simulationId": "",
+      "at": "2026-12-05T22:41:56.418Z"
     }
   ],
   "simulations": [],
