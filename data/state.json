@@ -65343,6 +65343,14 @@
       "answer": "C",
       "simulationId": "",
       "at": "2026-12-05T16:01:53.577Z"
+    },
+    {
+      "id": "8febe3b5-44eb-40a5-9a6d-62299a2fc070",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "curated-ti-14-022",
+      "answer": "B",
+      "simulationId": "",
+      "at": "2026-12-05T20:11:44.598Z"
     }
   ],
   "simulations": [],
