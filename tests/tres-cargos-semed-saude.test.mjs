@@ -81,11 +81,16 @@ test('mesma questão tem enquadramento independente por cargo, inclusive aproxim
  const untouched=JSON.stringify(unrelated);
  for(const id of FOCUS_CARGOS){
   const res=classifyForCargo(unrelated,exam,id);
-  assert.equal(res.status,'pendente',id);
-  assert.equal(res.approximate,true);
-  assert.match(res.statusLabel,/Aproximado/);
-  assert.ok(res.topicId.includes(':'),id);
-  assert.ok(inEditalScope(res,'dentro'),id);
+  if(id==='519-552'){
+   assert.equal(res.status,'fora','Informática operacional não pertence ao edital de Professor');
+   assert.equal(inEditalScope(res,'dentro'),false);
+  }else{
+   assert.equal(res.status,'pendente',id);
+   assert.equal(res.approximate,true);
+   assert.match(res.statusLabel,/Aproximado/);
+   assert.ok(res.topicId.includes(':'),id);
+   assert.ok(inEditalScope(res,'dentro'),id);
+  }
  }
  assert.equal(JSON.stringify(unrelated),untouched);
 });
