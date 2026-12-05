@@ -97306,7 +97306,48 @@
       "at": "2026-12-05T22:47:25.714Z"
     }
   ],
-  "simulations": [],
+  "simulations": [
+    {
+      "id": "15087676-d406-46fa-96de-471767f1d8fc",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "examId": "selected-prof-araquari",
+      "kind": "exam",
+      "createdAt": "2026-12-05T22:55:32.732Z",
+      "expiresAt": "2027-01-04T22:55:32.732Z",
+      "status": "pending",
+      "questionIds": [
+        "selected-prof-araquari-001",
+        "selected-prof-araquari-002",
+        "selected-prof-araquari-003",
+        "selected-prof-araquari-004",
+        "selected-prof-araquari-005",
+        "selected-prof-araquari-006",
+        "selected-prof-araquari-007",
+        "selected-prof-araquari-008",
+        "selected-prof-araquari-009",
+        "selected-prof-araquari-010",
+        "selected-prof-araquari-013",
+        "selected-prof-araquari-015",
+        "selected-prof-araquari-036",
+        "selected-prof-araquari-037",
+        "selected-prof-araquari-038",
+        "selected-prof-araquari-039",
+        "selected-prof-araquari-040",
+        "selected-prof-araquari-041",
+        "selected-prof-araquari-042",
+        "selected-prof-araquari-043",
+        "selected-prof-araquari-044",
+        "selected-prof-araquari-045",
+        "selected-prof-araquari-046",
+        "selected-prof-araquari-047",
+        "selected-prof-araquari-048",
+        "selected-prof-araquari-049",
+        "selected-prof-araquari-050"
+      ],
+      "answers": {},
+      "finishedAt": null
+    }
+  ],
   "flags": [
     {
       "id": "c848e664-b11f-4cc5-9e3b-720143c281c6",
