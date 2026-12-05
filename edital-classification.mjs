@@ -354,6 +354,18 @@ function inferClassificationForCargo(q,exam,cargoId='505'){
  * do cargo 505. Só as lacunas de RLM, legislação educacional e pedagogia
  * recebem correspondências novas. Nunca reescreve a questão original.
  */
+/** Evita que rótulos genéricos de escola/educação camuflem rotinas da secretaria. */
+function exclusiveSchoolOfficeMatter(q,exam){
+ const origin=normalizeProfessorText([exam?.cargo,exam?.title].join(' '));
+ if(!/SECRETARIA ESCOLAR|SECRETARIO ESCOLAR|AGENTE DE APOIO ESCOLAR/.test(origin))return false;
+ if(!['CE','LE','OTHER'].includes(studyAllGroup(q)))return false;
+ const text=normalizeProfessorText([q?.stem,q?.heading].join(' '));
+ const office=/SECRETARI[AO] ESCOLAR|AGENTE DE SECRETARIA|SECRETARIA DA ESCOLA|SETOR DE SECRETARIA|ARQUIVAMENTO|ARQUIVO(?:S)? ESCOLAR|ARQUIVO(?:S)? DE DOCUMENTOS|ARQUIVO PERMANENTE|ARQUIVO CORRENTE|ARQUIVO INTERMEDIARIO|ESCRITURACAO|HISTORICO ESCOLAR|DOCUMENTACAO ESCOLAR|DOCUMENTOS ESCOLARES|CERTIDAO DE NASCIMENTO|DECLARACAO ESCOLAR|EXPEDICAO DE DOCUMENTOS|CONTROLE DE DOCUMENTOS|REGISTRO DE DOCUMENTOS|TRANSFERENCIA ESCOLAR|PROTOCOLO DE DOCUMENTOS|LIVRO DE MATRICULA|ATENDIMENTO TELEFONICO|REDACAO OFICIAL|MEMORANDO|ALMOXARIFADO|ADMINISTRACAO DE MATERIAIS|SUPRIMENTO DE MATERIAIS|AQUISICAO DE BENS|GESTAO DE ESTOQUE/;
+ if(office.test(text))return true;
+ const officeTopic=/ESCRITURACAO|ARQUIVO E DOCUMENTACAO|ROTINAS DE SECRETARIA ESCOLAR|MATERIAIS E RECURSOS DA ESCOLA|COMUNICACAO E REDACAO OFICIAL/.test(normalizeProfessorText(q?.topic));
+ const teacherEvidence=/\b(?:LDB|ECA|BNCC|FUNDEB|PPP)\b|LEI DE DIRETRIZES E BASES|ESTATUTO DA CRIANCA E DO ADOLESCENTE|DIRETRIZES CURRICULARES|PEDAGOGI|APRENDIZAGEM|ALFABETIZACAO|LETRAMENTO|CURRICULO|DIDATICA|INCLUSAO ESCOLAR|EDUCACAO INCLUSIVA|GESTAO DEMOCRATICA/;
+ return officeTopic&&!teacherEvidence.test(text);
+}
 function inferProfessorClassification(q,exam){
  const cargo=PROFESSOR_CARGO_ID,catalog=currentCatalog(cargo);
  const denied=(reason='Disciplina ou assunto não previsto no edital do Professor Nível II.')=>({
@@ -377,7 +389,9 @@ function inferProfessorClassification(q,exam){
  // automaticamente em Porto Velho. As originais continuam disponíveis.
  if(q?.originalQuestionId)return denied('Adaptação destinada a Candeias; consultar a questão original para Porto Velho.');
  const code=norm(q?.disciplineCode),discipline=norm(q?.discipline);
- const source=normalizeProfessorText([q?.stem,q?.heading,q?.topic].join(' '));
+ // O rótulo de assunto do cargo de origem não demonstra pertinência ao de Professor.
+ const source=normalizeProfessorText([q?.stem,q?.heading].join(' '));
+ if(exclusiveSchoolOfficeMatter(q,exam))return denied('Rotina administrativa exclusiva da Secretaria Escolar, fora do programa de Professor.');
  const baseGroup=studyAllGroup(q);
  const sectionId=baseGroup==='LP'?'portugues':
   baseGroup==='RLM'?'raciocinio':baseGroup==='CG'?'gerais':null;
@@ -568,6 +582,16 @@ function nearestTopic(section,content){
  */
 function approximateFocusedTopic(q,exam,cargo,computed){
  if(!q||q.status==='archived'||q.originalQuestionId||computed.status==='dentro')return computed;
+ if(cargo===PROFESSOR_CARGO_ID){
+  const group=studyAllGroup(q);
+  const origin=normalizeProfessorText([exam?.title,exam?.cargo].join(' '));
+  // Não reaproveitar como aproximação o conteúdo administrativo descartado.
+  if(exclusiveSchoolOfficeMatter(q,exam))return computed;
+  if(/SECRETARIA ESCOLAR|SECRETARIO ESCOLAR|AGENTE DE APOIO ESCOLAR/.test(origin)&&
+     ['CE','LE','OTHER'].includes(group))return computed;
+  // Informática técnica, sem relação docente, também não é conhecimento pedagógico.
+  if(group==='IN'&&!/PEDAGOG|DIDATICA|PRATICA DOCENTE|ENSINO|APRENDIZAGEM|SALA DE AULA|TECNOLOGIAS DIGITAIS|RECURSOS PEDAGOGICOS/.test(normalizeProfessorText([q?.stem,q?.heading].join(' '))))return computed;
+ }
  // As notícias municipais exclusivas de Candeias continuam excluídas.
  if(['chatgpt-cmcj-news-simulado','simulado-autoral-candeias-legislacao'].includes(q.sourceType)&&
    (q.newsSource==='cmcj-ro'||q.sourceType==='simulado-autoral-candeias-legislacao'))
