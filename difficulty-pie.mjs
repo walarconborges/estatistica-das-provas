@@ -65,13 +65,17 @@ export function pieSectors(rows){
 }
 
 /** Apenas apresentação; resultados originais e estado sincronizado não são editados. */
-export function renderDifficultyPie(state,profileId,cargo,area,getExam){
+export function renderDifficultyPie(state,profileId,cargo,area,getExam,visibleCargos=null){
  const options=areasFor(cargo);
  const selectedArea=options.some(x=>x.id===area)?area:'';
  const results=difficultySummary(state,profileId,cargo,selectedArea,getExam);
  const option=(value,label,current)=>'<option value="'+escapeHtml(value)+'"'+(value===current?' selected':'')+'>'+escapeHtml(label)+'</option>';
- const cargos=option(STUDY_ALL,'Banco geral — todas as provas',cargo)+
-  [...FOCUS_CARGOS,...Object.keys(CATALOGS).filter(id=>!FOCUS_CARGOS.includes(id))].map(id=>option(id,id+' — '+CATALOGS[id].cargo,cargo)).join('');
+ const availableCargos=Array.isArray(visibleCargos)&&visibleCargos.length
+  ?visibleCargos.filter(id=>Object.hasOwn(CATALOGS,id))
+  :[STUDY_ALL,...FOCUS_CARGOS,...Object.keys(CATALOGS).filter(id=>!FOCUS_CARGOS.includes(id))];
+ const cargos=availableCargos.map(id=>id===STUDY_ALL
+  ?option(id,'Banco geral — todas as provas',cargo)
+  :option(id,id+' — '+CATALOGS[id].cargo,cargo)).join('');
  const sections=option('','Todas as áreas',selectedArea)+options.map(x=>option(x.id,x.title,selectedArea)).join('');
  const caption=cargo===STUDY_ALL?'Banco geral (sem edital)':currentCatalog(cargo).cargo+' — cargo '+cargo;
  const palette=['#91b3c6','#b6cbd9','#89b3b4','#a4bdd2','#c9d7df','#7eaaac','#a5b9c8','#bed2d0'];
