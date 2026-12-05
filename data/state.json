@@ -65359,6 +65359,22 @@
       "answer": "A",
       "simulationId": "",
       "at": "2026-12-05T20:14:25.080Z"
+    },
+    {
+      "id": "1166b46a-db31-48ab-8ed7-f5240cbeb6fa",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2013-itapipoca-050",
+      "answer": "A",
+      "simulationId": "",
+      "at": "2026-12-05T20:14:33.873Z"
+    },
+    {
+      "id": "e0ee12a1-39b8-4f7c-a606-0e2b4e4b29a5",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2013-itapipoca-050",
+      "answer": "D",
+      "simulationId": "",
+      "at": "2026-12-05T20:14:35.559Z"
     }
   ],
   "simulations": [],
