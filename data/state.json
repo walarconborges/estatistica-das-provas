@@ -76450,7 +76450,7 @@
         },
         {
           "letter": "D",
-          "text": "Difusão. www.objetivas.com.br"
+          "text": "Difusão."
         }
       ],
       "answer": "C",
@@ -77275,7 +77275,7 @@
         },
         {
           "letter": "D",
-          "text": "Suspensão ou advertência. www.objetivas.com.br"
+          "text": "Suspensão ou advertência."
         }
       ],
       "answer": "D",
@@ -77825,7 +77825,7 @@
         },
         {
           "letter": "D",
-          "text": "Aprender a ensinar; Aprender a entender; Aprender a fazer; Aprender a conhecer. www.objetivas.com.br"
+          "text": "Aprender a ensinar; Aprender a entender; Aprender a fazer; Aprender a conhecer."
         }
       ],
       "answer": "B",
@@ -78265,7 +78265,7 @@
         },
         {
           "letter": "D",
-          "text": "Em todos os itens. 7 www.objetivas.com.br"
+          "text": "Em todos os itens. 7"
         }
       ],
       "answer": "A",
@@ -97064,6 +97064,22 @@
       "answer": "B",
       "simulationId": "",
       "at": "2026-12-05T20:53:27.874Z"
+    },
+    {
+      "id": "935a87bf-8581-4b6c-a30c-4251750a4798",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2012-funcab-buzios-026",
+      "answer": "E",
+      "simulationId": "",
+      "at": "2026-12-05T21:32:05.028Z"
+    },
+    {
+      "id": "7688d7a7-9021-4cd2-ab79-7596dd120046",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2019-ibade-pvh-026",
+      "answer": "D",
+      "simulationId": "",
+      "at": "2026-12-05T21:32:28.904Z"
     }
   ],
   "simulations": [],
