@@ -97208,6 +97208,14 @@
       "answer": "A",
       "simulationId": "",
       "at": "2026-12-05T22:36:39.778Z"
+    },
+    {
+      "id": "994dac8a-26aa-48d8-b8c1-037662050a85",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-036",
+      "answer": "A",
+      "simulationId": "",
+      "at": "2026-12-05T22:38:03.757Z"
     }
   ],
   "simulations": [],
