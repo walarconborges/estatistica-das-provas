@@ -66451,6 +66451,16 @@
       "proposed": {},
       "status": "pending",
       "at": "2026-12-05T15:54:05.235Z"
+    },
+    {
+      "id": "bdc7751b-02ea-4418-b922-9f4768524371",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "curated-health-12-025",
+      "type": "problem",
+      "note": "Semusa",
+      "proposed": {},
+      "status": "pending",
+      "at": "2026-12-05T15:54:13.241Z"
     }
   ],
   "tombstones": {
