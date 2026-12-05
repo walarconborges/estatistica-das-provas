@@ -26,7 +26,7 @@ let state;
 try{state=normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'))}catch{state=fresh()}
 expire(state);
 const savedCargo=localStorage.getItem('estatistica-edital-cargo');
-const initialCargo=FOCUS_CARGOS.includes(savedCargo)||savedCargo===STUDY_ALL?savedCargo:DEFAULT_CARGO;
+const initialCargo=FOCUS_CARGOS.includes(savedCargo)&&savedCargo!=='240'?savedCargo:DEFAULT_CARGO;
 let profileId=null,view='home',selectedSimId=null,currentFilter={studyArea:'candeias',editalCargo:initialCargo,editalScope:'dentro',matchLevel:'all'},currentPool=[],limitAvulsas=10,questionSearch='';
 let chartCargo=initialCargo===STUDY_CANDEIAS?DEFAULT_CARGO:initialCargo,chartArea='';
 let latestImportMessage='';
@@ -39,7 +39,7 @@ const sync=createSyncClient({
  getState:()=>state,
  setState:remote=>{
   state=normalizeState(remote);expire(state);
-  currentPool=currentPool.map(q=>state.questions.find(item=>item.id===q.id)).filter(q=>q&&q.status!=='archived');
+  currentPool=currentPool.map(q=>state.questions.find(item=>item.id===q.id)).filter(q=>q&&q.status!=='archived'&&focusQuestion(q));
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{}
   if(profileId&&!state.profiles.some(p=>p.id===profileId)){profileId=null;showProfilePicker();}
   else if(profileId&&view!=='import')refresh();
@@ -203,6 +203,15 @@ function toast(message){const t=$('#toast');t.textContent=message;t.style.displa
 function me(){return state.profiles.find(p=>p.id===profileId)}
 function question(id){return state.questions.find(q=>q.id===id)}
 function exam(id){return state.exams.find(e=>e.id===id)}
+// Exibição temporária por caderno de origem, sem excluir registros.
+function focusExam(e){
+ if(!e)return false;
+ const source=[e.cargo,e.title].filter(Boolean).join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(/\b(informatica|tecnologia da informacao|analista de ti|tecnico de ti|saude|semusa|enfermagem|medic|farmac|odontolog)\b/.test(source))return false;
+ return /\b(professor|professora|professores|docente|pedagogo|pedagoga|pedagogia|magisterio|agente de secretaria escolar|secretario escolar|secretaria escolar|assistente de secretaria escolar|auxiliar de secretaria escolar|tecnico em secretaria escolar|tecnico de secretaria escolar)\b/.test(source);
+}
+function focusQuestion(q){return !!q&&focusExam(exam(q.examId));}
+function focusSimulation(s){return !!s&&s.questionIds.some(id=>focusQuestion(question(id)));}
 function sim(id){return state.simulations.find(s=>s.id===id)}
 function chooseProfile(id){
   if(!state.profiles.some(p=>p.id===id))return;
@@ -218,7 +227,7 @@ function refresh(){
   if(!profileId){showProfilePicker();return}
   $$('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   $('#storage-status').textContent=({local:'Modo local',sincronizando:'Sincronizando...',pendente:'Alterações pendentes',sincronizado:'GitHub sincronizado'})[sync.status()]||'Modo local';
-  const pending=state.simulations.filter(s=>s.profileId===profileId&&s.status==='pending');
+  const pending=state.simulations.filter(s=>s.profileId===profileId&&s.status==='pending'&&focusSimulation(s));
   $('#notices').innerHTML= pending.length?`<div class="notice">Você tem <strong>${pending.length} simulado(s) não respondido(s)</strong> dentro do prazo de 30 dias. <button class="plain" data-action="show-pending">Consultar</button></div>`:'';
   const map={home:homeScreen,import:importScreen,questions:questionsScreen,sim:simScreen,exams:examScreen,stats:statsScreen,flags:flagsScreen,settings:settingsScreen,session:sessionScreen,result:resultScreen};
   $('#screen').innerHTML=(map[view]||homeScreen)();
@@ -392,7 +401,7 @@ function importScreen(){
   ${latestImportMessage?`<div class="notice info">${h(latestImportMessage)}</div>`:''}`;
 }
 function availableFilters(){
-  const unique=(k)=>[...new Set(state.questions.filter(q=>q.status!=='archived').map(q=>q[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR'));
+  const unique=(k)=>[...new Set(state.questions.filter(q=>q.status!=='archived'&&focusQuestion(q)).map(q=>q[k]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR'));
   return {disciplines:unique('discipline'),topics:unique('topic'),years:unique('year'),bancas:unique('banca'),orgaos:unique('orgao')};
 }
 function selectField(name,label,items,current='',placeholder='Todas'){
@@ -693,15 +702,15 @@ function cardQuestion(q,index,scope='single',selected='',previous=null){
 }
 function questionsScreen(){
   const count=currentPool.length?currentPool.length:0;
-  return `${headline('Questões','Resolva quantas questões desejar, sem precisar montar um simulado.')}
+  return `${headline('Questões','Exibição temporária: questões de provas de professor e secretaria escolar, sem excluir as outras.')}
   ${filterForm('questions')}
   <div class="between"><h2>${n(count)} questão(ões) selecionada(s)</h2>${count?btn('print-current','Imprimir seleção'):''}</div>
   ${count?currentPool.map((q,i)=>cardQuestion(q,i,'single','',currentPool[i-1]||null)).join(''):empty(state.questions.some(q=>q.status==='active')?'Use os filtros acima para consultar as questões.':'O banco de questões ainda está vazio. Importe a primeira prova.')}`;
 }
 function simScreen(){
   const pending=state.simulations.filter(s=>s.profileId===profileId&&s.status==='pending');
-  const finished=state.simulations.filter(s=>s.profileId===profileId&&s.status==='finished').slice(-15).reverse();
-  return `${headline('Simulados','Escolha quantidade, disciplina, assunto e seu histórico de respostas.')}
+  const finished=state.simulations.filter(s=>s.profileId===profileId&&s.status==='finished'&&focusSimulation(s)).slice(-15).reverse();
+  return `${headline('Simulados','Exibição temporária: provas de professor e secretaria escolar. Outros simulados preservados.')}
   ${filterForm('sim')}
   <section class="card"><h2>Pendentes (até 30 dias)</h2>
   ${pending.length?pending.map(s=>`<div class="stat-line"><div><strong>${s.questionIds.length} questões</strong><div class="small-muted">Criado em ${niceDate(s.createdAt)} · Expira em ${niceDate(s.expiresAt)}</div></div><div class="row">${btn('open-sim','Responder','primary',`data-id="${h(s.id)}"`)}${btn('mark-print','Corrigir impresso','secondary',`data-id="${h(s.id)}"`)}</div></div>`).join(''):empty('Nenhum simulado pendente.')}
@@ -710,13 +719,13 @@ function simScreen(){
   ${finished.length?finished.map(s=>`<div class="stat-line"><div>${s.questionIds.length} questões · ${niceDate(s.finishedAt)}</div>${btn('see-result','Ver resultado','secondary',`data-id="${h(s.id)}"`)}</div>`).join(''):empty('Nenhum simulado concluído.')}</section>`;
 }
 function examScreen(){
-  const sets=state.exams.map(e=>{
+  const sets=state.exams.filter(focusExam).map(e=>{
     const all=e.questionIds.map(question).filter(Boolean);
     return {e,available:all.filter(q=>q.status!=='archived'),archived:all.filter(q=>q.status==='archived')};
   });
   const available=sets.filter(x=>x.available.length),archived=sets.filter(x=>x.archived.length);
   const archivedCount=archived.reduce((total,x)=>total+x.archived.length,0);
-  return `${headline('Provas completas','Questões arquivadas não entram nos estudos nem nas estatísticas.')}
+  return `${headline('Provas completas','Exibição temporária: provas de professor e secretaria escolar. As demais continuam preservadas.')}
   <section class="card">${available.length?available.map(({e,available:qs})=>`<div class="stat-line"><div><strong>${h(e.title)}</strong><div class="small-muted">${h(e.year)} · ${h(e.banca)} · ${h(e.orgao)} · ${qs.length} questões disponíveis${qs.some(q=>q.extractionFallback)?' · '+qs.filter(q=>q.extractionFallback).length+' em imagem para revisão':''}${e.keyStatus==='preliminar'?' · Gabarito preliminar':''}</div></div><div class="row">${btn('start-exam','Resolver','primary',`data-id="${h(e.id)}"`)}${btn('print-exam','Imprimir','secondary',`data-id="${h(e.id)}"`)}${e.pdfPath?btn('open-original-pdf','Abrir PDF original','secondary',`data-id="${h(e.id)}"`):''}</div></div>`).join(''):empty('Nenhuma prova com questões disponíveis.')}</section>
   ${archivedCount?`<details class="program-panel"><summary>Arquivo — ${archivedCount} questões em ${archived.length} provas</summary><p class="hint">Conteúdo preservado para consulta e impressão, sem novas respostas e sem participação nas estatísticas.</p>${archived.map(({e,archived:qs})=>`<div class="stat-line"><div><strong>${h(e.title)}</strong><div class="small-muted">${qs.length} questão(ões) arquivada(s)</div></div><div class="row">${btn('print-archived-exam','Imprimir arquivo','secondary',`data-id="${h(e.id)}"`)}</div></div>`).join('')}</details>`:''}`;
 }
@@ -985,7 +994,7 @@ function answerSingle(qid){
   pageAnswers.remember(profileId,qid,input.value);
   save();updateQuestionFeedback(qid);
 }
-function beginSim(id){const s=sim(id);if(!s||s.profileId!==profileId)return;selectedSimId=id;view=s.status==='finished'?'result':'session';refresh();window.scrollTo(0,0)}
+function beginSim(id){const s=sim(id);if(!s||s.profileId!==profileId||!focusSimulation(s))return;selectedSimId=id;view=s.status==='finished'?'result':'session';refresh();window.scrollTo(0,0)}
 function finishCurrent(){
   const s=sim(selectedSimId);if(!s||s.status!=='pending')return;
   const blanks=s.questionIds.filter(id=>!validAnswer(s.answers[id])).length;
@@ -1011,7 +1020,7 @@ document.addEventListener('submit',async e=>{
   if(['505',STUDY_CANDEIAS].includes(currentFilter.editalCargo)&&currentFilter.editalScope==='dentro'&&currentFilter.studyArea!=='original'&&!automaticAdaptationChecked)
    await refreshAutomaticAdaptations();
   const beforeTerritory=filtered(state,profileId,currentFilter);
-  const candidates=eligibleSyllabusQuestions(beforeTerritory,currentFilter);
+  const candidates=eligibleSyllabusQuestions(beforeTerritory.filter(focusQuestion),currentFilter);
   const count=Math.max(1,Math.min(1000,Number(new FormData(form).get('count')||10)));
   if(form.id==='filter-form'){
     limitAvulsas=count;currentPool=prioritize(state,profileId,candidates).slice(0,count);refresh();return;
@@ -1120,14 +1129,14 @@ document.addEventListener('click',e=>{
     case 'open-sim':case 'see-result':beginSim(id);break;
     case 'finish-sim':finishCurrent();break;
     case 'start-exam':{
-      const ex=exam(id);if(!ex)return;
+      const ex=exam(id);if(!focusExam(ex))return;
       const qs=ex.questionIds.map(question).filter(q=>q&&q.status!=='archived');
       if(!qs.length){toast('Esta prova não possui questões disponíveis.');break;}
       const s=createSimulation(state,profileId,qs,{kind:'exam',examId:ex.id});save();beginSim(s.id);break;
     }
-    case 'open-original-pdf':{const ex=exam(id);if(ex?.pdfPath&&sync.getUrl())window.open(sync.getUrl()+'/api/file?examId='+encodeURIComponent(ex.id),'_blank','noopener');else toast('PDF original indisponível neste dispositivo.');break;}
+    case 'open-original-pdf':{const ex=exam(id);if(focusExam(ex)&&ex?.pdfPath&&sync.getUrl())window.open(sync.getUrl()+'/api/file?examId='+encodeURIComponent(ex.id),'_blank','noopener');else toast('PDF original indisponível neste dispositivo.');break;}
      case 'print-exam':{
-      const ex=exam(id);if(ex)printQuestions(ex.questionIds.map(question).filter(q=>q&&q.status!=='archived'),ex.title,{original:true});break;
+      const ex=exam(id);if(focusExam(ex))printQuestions(ex.questionIds.map(question).filter(q=>q&&q.status!=='archived'),ex.title,{original:true});break;
     }
     case 'print-archived-exam':{
       const ex=exam(id);if(ex)printQuestions(ex.questionIds.map(question).filter(q=>q&&q.status==='archived'),ex.title+' — arquivo',{original:true});break;
