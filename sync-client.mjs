@@ -9,6 +9,18 @@ export function deltaSince(base,current){
  }
  return changes;
 }
+// Persist only compact fingerprints, not a second copy of the entire question bank.
+function fingerprint(value){
+ const str=JSON.stringify(value);let a=2166136261,b=2246822519;
+ for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,3266489917);}
+ return str.length.toString(36)+':'+(a>>>0).toString(36)+':'+(b>>>0).toString(36);
+}
+export function snapshot(state){
+ return Object.fromEntries(LISTS.map(name=>[name,Object.fromEntries((state?.[name]||[]).map(item=>[item.id,fingerprint(item)]))]));
+}
+export function deltaFromSnapshot(base,current){
+ return Object.fromEntries(LISTS.map(name=>[name,(current?.[name]||[]).filter(item=>!Object.hasOwn(base?.[name]||{},item.id)||base[name][item.id]!==fingerprint(item)).map(clone)]));
+}
 export const hasChanges=d=>LISTS.some(k=>(d[k]||[]).length>0);
 export function mergeLocal(remote,delta){
  const s=clone(remote);
@@ -30,7 +42,11 @@ export function createSyncClient({getState,setState,notify,storage,endpoint=''})
  const KEY='estatistica-provas-sync-base-v2',URLKEY='estatistica-provas-api-v2';
  let url=String(endpoint||storage.getItem(URLKEY)||'').trim().replace(/\/$/,'');
  let base=null,busy=false,timer=null,lastError='',lastSuccess=false;
- try{const saved=JSON.parse(storage.getItem(KEY)||'null');if(saved?.url===url)base=saved.state;}catch{}
+ function persistBase(value){storage.setItem(KEY,JSON.stringify({url,fingerprints:value}));}
+ try{const saved=JSON.parse(storage.getItem(KEY)||'null');if(saved?.url===url){
+  base=saved.fingerprints||(saved.state?snapshot(saved.state):null);
+  if(saved.state&&base){try{persistBase(base);}catch{/* existing backup is retained */}}
+ }}catch{}
  function status(){return !url?'local':busy?'sincronizando':lastError?'pendente':'sincronizado';}
  function show(){notify?.(status(),lastError);}
  function configure(next){
@@ -43,8 +59,8 @@ export function createSyncClient({getState,setState,notify,storage,endpoint=''})
  async function sync(){
   if(!url||busy)return false;
   busy=true;clearTimeout(timer);show();
-  const start=clone(getState()),prior=base||{profiles:[],exams:[],questions:[],attempts:[],simulations:[],flags:[]};
-  const delta=deltaSince(prior,start);
+  const start=clone(getState());
+  const delta=deltaFromSnapshot(base,start);
   try{
    const changed=hasChanges(delta),path=changed?'/api/merge':'/api/state';
    const res=await fetch(url+path,{method:changed?'POST':'GET',headers:{'Content-Type':'application/json'},body:changed?JSON.stringify({delta}):undefined,cache:'no-store'});
@@ -53,8 +69,12 @@ export function createSyncClient({getState,setState,notify,storage,endpoint=''})
    const remote=data.state||data;
    if(!remote||!Array.isArray(remote.profiles))throw Error('Resposta inválida do servidor.');
    const newer=deltaSince(start,getState());
-   base=clone(remote);storage.setItem(KEY,JSON.stringify({url,state:base}));
-   setState(mergeLocal(remote,newer));
+   const nextBase=snapshot(remote);
+   // Display the server response even if browser storage is full.
+   const persisted=setState(mergeLocal(remote,newer));
+   base=nextBase;
+   if(persisted===false)throw Error('Banco atualizado nesta sessão, mas o armazenamento local está cheio. Exporte um backup antes de fechar.');
+   persistBase(base);
    lastSuccess=true;lastError='';
    if(hasChanges(newer))request(200);
    return true;
