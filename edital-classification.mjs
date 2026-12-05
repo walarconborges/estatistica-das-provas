@@ -422,6 +422,8 @@ function inferProfessorClassification(q,exam){
   return denied('Norma jurídica não encontrada na lista de Legislação Educação.');
  }
  if(pedagogicalDiscipline){
+  if(/EDUCACAO ESCOLAR COMPOE SE DE EDUCACAO BASICA|EDUCACAO BASICA E FORMADA POR|EDUCACAO BASICA E FORMADA PELOS/.test(source))
+   return inside('especificos',3,'Organização e etapas da Educação Básica previstas também para Professor.');
   if(specificIndex>=0)return inside('especificos',specificIndex);
   // Não presumir que qualquer questão de Conhecimentos Específicos
   // de outro cargo seja pedagógica.
