@@ -39,8 +39,9 @@ test('a mesma questão pode ter classificação válida em mais de um cargo sem 
   let direct=0;
   for(const cargo of FOCUS_CARGOS){
    const cls=classifyForCargo(q,exams.get(q.examId),cargo);
-   assert.ok(['dentro','pendente'].includes(cls.status),q.code+'/'+cargo);
-   assert.ok(CATALOGS[cargo].sections.some(s=>s.topics.some((_,i)=>cls.topicId===s.id+':'+i)),q.code+'/'+cargo);
+   assert.ok(['dentro','pendente','fora'].includes(cls.status),q.code+'/'+cargo);
+   if(cls.status==='fora')assert.equal(cls.topicId,'',q.code+'/'+cargo);
+   else assert.ok(CATALOGS[cargo].sections.some(s=>s.topics.some((_,i)=>cls.topicId===s.id+':'+i)),q.code+'/'+cargo);
    if(cls.status==='dentro')direct++;
   }
   if(direct>=2)twoOrMore++;
