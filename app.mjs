@@ -211,7 +211,7 @@ function focusExam(e){
  return /\b(professor|professora|professores|docente|pedagogo|pedagoga|pedagogia|magisterio|agente de secretaria escolar|secretario escolar|secretaria escolar|assistente de secretaria escolar|auxiliar de secretaria escolar|tecnico em secretaria escolar|tecnico de secretaria escolar)\b/.test(source);
 }
 function focusQuestion(q){return !!q&&focusExam(exam(q.examId));}
-function focusSimulation(s){return !!s&&s.questionIds.some(id=>focusQuestion(question(id)));}
+function focusSimulation(s){return !!s&&s.questionIds.every(id=>focusQuestion(question(id)));}
 function sim(id){return state.simulations.find(s=>s.id===id)}
 function chooseProfile(id){
   if(!state.profiles.some(p=>p.id===id))return;
