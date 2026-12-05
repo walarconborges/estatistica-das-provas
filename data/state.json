@@ -97296,6 +97296,14 @@
       "answer": "B",
       "simulationId": "",
       "at": "2026-12-05T22:46:40.783Z"
+    },
+    {
+      "id": "c91e7d98-3e45-4eae-b59d-505b1cfd71d3",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-031",
+      "answer": "C",
+      "simulationId": "",
+      "at": "2026-12-05T22:47:25.714Z"
     }
   ],
   "simulations": [],
@@ -98606,6 +98614,16 @@
       "proposed": {},
       "status": "pending",
       "at": "2026-12-05T22:44:58.663Z"
+    },
+    {
+      "id": "9c662ab1-dded-4330-b907-8b2b9508cc96",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2019-ibade-pvh-039",
+      "type": "problem",
+      "note": "ajustar enunciado e alternativas",
+      "proposed": {},
+      "status": "pending",
+      "at": "2026-12-05T22:46:50.070Z"
     }
   ],
   "tombstones": {
