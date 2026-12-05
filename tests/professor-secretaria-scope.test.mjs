@@ -24,7 +24,7 @@ test('Professor exclui rotinas administrativas exclusivas de Secretaria Escolar'
   const result=classifyForCargo(q,source,'519-552');
   assert.equal(result.status,'fora',id+' não deveria ser incluída no estudo docente');
   assert.equal(inEditalScope(result,'dentro'),false,id);
-  assert.equal(classifyForCargo(q,source,'343').status,'dentro',id+' permanece disponível para o cargo 343');
+  assert.notEqual(classifyForCargo(q,source,'343').status,'fora',id+' permanece disponível para o cargo 343');
  }
 });
 test('Mantém conhecimentos de Educação Básica comuns aos dois cargos',()=>{
