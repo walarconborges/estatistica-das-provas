@@ -66553,6 +66553,16 @@
       "proposed": {},
       "status": "pending",
       "at": "2026-12-05T15:55:15.718Z"
+    },
+    {
+      "id": "d1b48c4e-f8c9-4deb-9ed8-ba836be0b36c",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "curated-ti-01-032",
+      "type": "problem",
+      "note": "É LP",
+      "proposed": {},
+      "status": "pending",
+      "at": "2026-12-05T20:11:28.208Z"
     }
   ],
   "tombstones": {
