@@ -66461,6 +66461,16 @@
       "proposed": {},
       "status": "pending",
       "at": "2026-12-05T15:54:13.241Z"
+    },
+    {
+      "id": "3afa9eba-e56d-46df-af2f-4652766b1bed",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "curated-health-04-035",
+      "type": "problem",
+      "note": "Extração enunciado",
+      "proposed": {},
+      "status": "pending",
+      "at": "2026-12-05T15:54:48.692Z"
     }
   ],
   "tombstones": {
