@@ -65327,6 +65327,14 @@
       "answer": "E",
       "simulationId": "",
       "at": "2026-12-05T16:01:27.601Z"
+    },
+    {
+      "id": "728ed3c8-bc73-4686-b295-80f2aad84f19",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2012-consulplan-pvh-039",
+      "answer": "D",
+      "simulationId": "",
+      "at": "2026-12-05T16:01:42.043Z"
     }
   ],
   "simulations": [],
