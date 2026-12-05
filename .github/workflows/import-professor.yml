@@ -1,0 +1,51 @@
+name: Incorporar provas de professor ao banco
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'data/import-professor-2026-12-05/**'
+      - 'scripts/import-professor-540.mjs'
+      - '.github/workflows/import-professor.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: importar-professor-main
+  cancel-in-progress: false
+jobs:
+  incorporar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inserir registros sem sobrescrever respostas e sinalizações
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for tentativa in 1 2 3 4 5 6 7 8; do
+            git fetch origin main
+            git reset --hard origin/main
+            node scripts/import-professor-540.mjs
+            if git diff --quiet -- data/state.json; then
+              echo 'O banco já contém os cadernos; nada a gravar.'
+              exit 0
+            fi
+            git add data/state.json
+            git commit -m 'data: importar 13 provas de professor e 540 questões'
+            if git push origin HEAD:main; then
+              echo 'Importação de professor registrada em data/state.json.'
+              exit 0
+            fi
+            echo "Concorrência de sincronização, tentativa ${tentativa} de 8"
+            sleep 3
+          done
+          echo 'Não foi possível gravar após tentativas conservadoras.' >&2
+          exit 1
