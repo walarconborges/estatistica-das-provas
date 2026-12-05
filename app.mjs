@@ -3,7 +3,7 @@ import {readPdf} from './pdf-import.mjs';
 import {chosenAnswerSection,parseGridKey,questionIntegrity,declaredQuestionCount,declaredAlternativeCount,inferredAlternativeCount} from './pdf-layout.mjs';
 import {createSyncClient} from './sync-client.mjs';
 import {STUDY_CONTEXT,eligibleForList} from './study-context.mjs';
-import {CATALOGS,FOCUS_CARGOS,DEFAULT_CARGO,currentCatalog,allTopics,classifyForCargo,subjectSummary,EDITAL_SCOPE_OPTIONS,normalizeEditalScope,inEditalScope,STUDY_ALL,STUDY_CANDEIAS,ALL_STUDY_DISCIPLINES,studyAllGroup,filterStudyAllQuestions,selectedValues,integratedTopicOptions,candeiasDisciplineOptions,candeiasTopicOptions,candeiasMatches,filterCandeiasQuestions} from './edital-classification.mjs?v=0.6.37';
+import {CATALOGS,FOCUS_CARGOS,DEFAULT_CARGO,currentCatalog,allTopics,classifyForCargo,subjectSummary,EDITAL_SCOPE_OPTIONS,normalizeEditalScope,inEditalScope,STUDY_ALL,STUDY_CANDEIAS,ALL_STUDY_DISCIPLINES,studyAllGroup,filterStudyAllQuestions,selectedValues,integratedTopicOptions,candeiasDisciplineOptions,candeiasTopicOptions,candeiasMatches,filterCandeiasQuestions} from './edital-classification.mjs?v=0.6.53';
 import {splitAssertionItems} from './assertion-guide.mjs?v=0.6.37';
 import {createAnswerDisplayCache} from './answer-display-cache.mjs?v=0.6.37';
 import {renderDifficultyPie} from './difficulty-pie.mjs';
