@@ -65455,6 +65455,14 @@
       "answer": "B",
       "simulationId": "",
       "at": "2026-12-05T20:51:58.161Z"
+    },
+    {
+      "id": "d2e59ab3-022d-43e9-bf90-0738c7be899c",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2013-itapipoca-046",
+      "answer": "D",
+      "simulationId": "",
+      "at": "2026-12-05T20:52:07.219Z"
     }
   ],
   "simulations": [],
