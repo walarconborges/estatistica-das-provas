@@ -66471,6 +66471,16 @@
       "proposed": {},
       "status": "pending",
       "at": "2026-12-05T15:54:48.692Z"
+    },
+    {
+      "id": "f9f3a670-7c67-4569-806e-a8b3eee50073",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2013-itapipoca-044",
+      "type": "problem",
+      "note": "Não é prof",
+      "proposed": {},
+      "status": "pending",
+      "at": "2026-12-05T15:55:15.718Z"
     }
   ],
   "tombstones": {
