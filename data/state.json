@@ -65391,6 +65391,14 @@
       "answer": "E",
       "simulationId": "",
       "at": "2026-12-05T20:47:35.448Z"
+    },
+    {
+      "id": "5f2cb487-1843-4d4e-b5ba-31ee0d058038",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2012-funcab-buzios-030",
+      "answer": "B",
+      "simulationId": "",
+      "at": "2026-12-05T20:47:40.287Z"
     }
   ],
   "simulations": [],
