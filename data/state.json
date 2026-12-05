@@ -65439,6 +65439,14 @@
       "answer": "D",
       "simulationId": "",
       "at": "2026-12-05T20:50:44.765Z"
+    },
+    {
+      "id": "67de4c48-9a46-4c2c-bb37-8be491d6b02e",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2015-cristiano-otoni-025",
+      "answer": "A",
+      "simulationId": "",
+      "at": "2026-12-05T20:51:29.683Z"
     }
   ],
   "simulations": [],
