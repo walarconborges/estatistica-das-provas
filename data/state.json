@@ -65303,6 +65303,14 @@
       "answer": "D",
       "simulationId": "",
       "at": "2026-12-05T15:58:33.018Z"
+    },
+    {
+      "id": "02ae1462-ebc7-46e5-bfe4-d8a83a809102",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "curated-asg-2026-09-014",
+      "answer": "D",
+      "simulationId": "",
+      "at": "2026-12-05T15:59:18.484Z"
     }
   ],
   "simulations": [],
