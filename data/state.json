@@ -66643,6 +66643,16 @@
       "proposed": {},
       "status": "pending",
       "at": "2026-12-05T20:13:49.736Z"
+    },
+    {
+      "id": "8f41424d-68ce-43f2-8833-fb63cc63c888",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2012-consulplan-pvh-042",
+      "type": "problem",
+      "note": "Erro de extração no enunciado",
+      "proposed": {},
+      "status": "pending",
+      "at": "2026-12-05T20:47:17.259Z"
     }
   ],
   "tombstones": {
