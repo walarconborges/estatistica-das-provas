@@ -26,10 +26,10 @@ test('auditoria: somente as 103 questões estritamente municipais foram arquivad
   assert.equal(q.archive.previousStatus,'active');
   assert.ok(q.stem&&q.options?.length>=2&&q.answer,'Não perder enunciado/alternativas/gabarito: '+q.code);
  }
- assert.equal(db.questions.filter(q=>q.status==='archived').length,103);
- assert.equal(db.questions.filter(q=>q.status==='active'&&!q.sourceType?.startsWith('pdf-selecao-secretaria-escolar')).length,987);
- assert.equal(db.questions.filter(q=>q.status==='needs-review').length,4);
- assert.equal(db.exams.filter(e=>!e.id.startsWith('selected-sec-')).length,56);
+ assert.equal(db.questions.filter(q=>q.status==='archived'&&q.archive?.scope==='candeias-do-jamari-ro').length,103);
+ assert.equal(db.questions.filter(q=>q.status==='active'&&!q.sourceType?.startsWith('pdf-selecao-secretaria-escolar')&&!q.sourceType?.startsWith('pdf-selecao-professor-series-iniciais')).length,987);
+ assert.equal(db.questions.filter(q=>q.status==='needs-review'&&!q.sourceType?.startsWith('pdf-selecao-professor-series-iniciais')).length,4);
+ assert.equal(db.exams.filter(e=>!e.id.startsWith('selected-sec-')&&!e.id.startsWith('selected-prof-')).length,56);
  assert.ok(db.attempts.length>=169);
  assert.ok(db.flags.length>=99);
 });
