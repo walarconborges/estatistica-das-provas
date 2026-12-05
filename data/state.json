@@ -97192,6 +97192,22 @@
       "answer": "C",
       "simulationId": "",
       "at": "2026-12-05T22:18:01.477Z"
+    },
+    {
+      "id": "2c59232f-cc2d-450d-8b74-d20101dcc9cd",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-023",
+      "answer": "E",
+      "simulationId": "",
+      "at": "2026-12-05T22:36:08.625Z"
+    },
+    {
+      "id": "74c47b97-679c-4908-91b7-a5017528efd0",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2007-fjpf-pvh-034",
+      "answer": "A",
+      "simulationId": "",
+      "at": "2026-12-05T22:36:39.778Z"
     }
   ],
   "simulations": [],
