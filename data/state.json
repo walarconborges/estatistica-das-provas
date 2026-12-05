@@ -97264,6 +97264,14 @@
       "answer": "D",
       "simulationId": "",
       "at": "2026-12-05T22:44:41.917Z"
+    },
+    {
+      "id": "43ba6009-8854-49b9-86ca-6eb28429ad44",
+      "profileId": "c3ce4a04-2b74-4056-a1c8-cbbcbb34683f",
+      "questionId": "selected-sec-2019-ibade-pvh-040",
+      "answer": "A",
+      "simulationId": "",
+      "at": "2026-12-05T22:44:50.849Z"
     }
   ],
   "simulations": [],
