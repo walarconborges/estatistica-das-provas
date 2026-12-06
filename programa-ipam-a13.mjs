@@ -374,23 +374,26 @@ const groups=[
 ];
 export const PROGRAM_A13=Object.freeze({id:'A13',cargo:'Analista Autárquico — Tecnologia da Informação',level:'Nível superior',edital:'IPAM/RO — Edital nº 001/2026, Retificação nº 01',annex:'Anexo III — Conteúdo Programático',pages:'51–53 e 56',sections:groups.map(([id,title,pages,questions,weight,items])=>({id,title,pages,questions,weight,topics:items.map(x=>x[0])}))});
 const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const rules=groups.flatMap(([id,title,pages,count,weight,items])=>items.map(([topic,pattern],i)=>({id,discipline:title,topic,topicId:id+':'+i,re:new RegExp(pattern,'gi')})));
+const extra={"lp:0":"informacoes textuais|informacoes do editorial|autor da resenha|autor do texto|titulo do texto|paragrafo do texto|cronica do texto|considere as passagens|o editorial deixa claro|cronica, e incorreto","lp:1":"tipologia|dissertativo.expositivo|funcao.{0,30}linguagem|verifica.se a funcao","lp:3":"sentido figurado|figuras de linguagem|juizo de valor","lp:4":"complete as lacunas da frase","lp:5":"classes e funcoes das palavras","rl:0":"se .{1,60}, entao|equivalente da afirmacao","rl:4":"investiu r\\$|preco unitario|terca parte|premiacoes diversas|paga r\\$","rl:9":"fracoes|\\d+ cedulas|\\d+ minutos|valor total das vendas","ib:0":"multiprocessamento|disco magnetico|memoria secundaria|unidade central de processamento|\\bucp\\b","ib:1":"limpeza de disco|cleanmgr|sistemas operacionais e gerenciamento","ib:8":"trojan|cavalo de troia|programas de protecao|ameacas aos sistemas|arquivo aparentemente legitimo","ib:9":"assinatura eletronica","ap:0":"principios que regem a administracao publica|produtivo e assertivo","ap:1":"divulgacao de dados orcamentarios","ap:7":"servidor publico omitiu|falha tecnica importante","dir:0":"texto constitucional","dir:1":"investidura em cargo publico","ce:3":"host [ab]|requisicoes a partir","ce:6":"cabeamento|telefonia ip|topologia|wireless|rede sem fio|\\bntp\\b|\\bhub\\b|tipologia de rede|arquitetura de redes|redes, protocolos","ce:8":"prevencao de intrusao|ataques|auditar tentativas de logon"};
+const rules=groups.flatMap(([id,title,pages,count,weight,items])=>items.map(([topic,pattern],i)=>({id,discipline:title,topic,topicId:id+':'+i,re:new RegExp(pattern+(extra[id+':'+i]?'|'+extra[id+':'+i]:''),'gi')})));
 const out=(status,reason)=>({cargoId:'A13',status,statusLabel:status==='fora'?'Fora do edital':'A conferir',discipline:status==='fora'?'Fora do edital':'A conferir',topic:status==='fora'?'Fora do edital':'Assunto não identificado',topicId:'',reason});
 function hits(re,t){return new Set((t.match(re)||[]).map(x=>x.toLowerCase())).size;}
 export function classifyA13(q,exam){
  if(!q)return out('pendente','Questão sem conteúdo.');
  if(q.originalQuestionId)return out('fora','Adaptação de outro edital, não do IPAM.');
  const stem=norm(q.stem),topic=norm(q.topic),discipline=norm(q.discipline),correct=norm(q.options?.find(o=>o.letter===q.answer)?.text);
- const legal=/lei organica|regimento interno|legislacao municipal|estatuto dos servidores|lei complementar municipal/.test(stem+' '+topic);
+ const legal=/lei organica|regimento interno|legislacao municipal|estatuto dos servidores|lei complementar municipal|lei complementar 130|vacancia do cargo publico/.test(stem+' '+topic);
  const local=/385\/2010|404\/2010|841\/2021|866\/2021|870\/2021|886\/2022|\bipam\b/.test(stem);
  if(legal&&!local)return out('fora','Norma local não identificada como integrante do edital IPAM; não transferir legislação de outro município.');
  if(/historia e geografia|geografia do brasil|saude publica e qualidade de vida|inteligencia artificial e tecnologia/.test(topic)&&!/ipam|lgpd|seguridade/.test(stem))return out('fora','Tema original não previsto expressamente no A13.');
+ if(/territorio federal do guapore|estrada de ferro madeira.mamore|hemisferio sul|producao de energia eletrica no brasil|cadastro unico para programas sociais|carta dos direitos dos usuarios da saude|processo legislativo previsto no art\. 59/.test(stem))return out('fora','Conteúdo não previsto no recorte do A13.');
  const generic=topic==='fundamentos de informatica';
  const matches=rules.map(r=>{
   const a=hits(r.re,stem),b=hits(r.re,correct),c=generic?0:hits(r.re,topic);
   let score=a*4+Math.min(b,2)+c*3;
   if(a||c){
    if(r.id==='lp'&&discipline.includes('portugues'))score+=5;
+   if(r.id==='lp'&&/texto|paragrafo|cronica|editorial|resenha|palavra|oracao/.test(stem)&&!/processador de texto|editor de texto|arquivo de texto|documento de texto/.test(stem))score+=3;
    if(r.id==='rl'&&/raciocinio|matematica/.test(discipline))score+=5;
    if((r.id==='ib'||r.id==='ce')&&discipline.includes('informatica')&&!generic)score+=2;
    if((r.id==='dir'||r.id==='ap')&&discipline.includes('legislacao'))score+=3;
