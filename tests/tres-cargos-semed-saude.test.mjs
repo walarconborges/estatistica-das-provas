@@ -11,9 +11,9 @@ const q=(disciplineCode,stem,topic='Geral')=>({
  stem,topic,options:'ABCDE'.split('').map(letter=>({letter,text:'Exemplo '+letter})),answer:'A',status:'active'
 });
 
-test('foco inicial nos três cargos dos dois editais retificados',()=>{
+test('catálogos anteriores preservados; foco inicial IPAM A13',()=>{
  assert.deepEqual(FOCUS_CARGOS,['519-552','343','240']);
- assert.equal(DEFAULT_CARGO,'519-552');
+ assert.equal(DEFAULT_CARGO,'A13');
  assert.equal(SECRETARIA_CARGO_ID,'343');
  assert.equal(CATALOGS['343'].cargo,'Agente de Secretaria Escolar');
  assert.equal(CATALOGS['240'].cargo,'Auxiliar de Serviços de Saúde');
@@ -112,7 +112,7 @@ test('questões arquivadas não participam de classificações ativas ou totais'
 test('interface oferece filtragem separada entre enquadramentos diretos e aproximados',()=>{
  const app=readFileSync(new URL('../app.mjs',import.meta.url),'utf8');
  assert.match(app,/VISIBLE_STUDY_CARGOS\.map/);
- assert.match(app,/VISIBLE_STUDY_CARGOS=Object\.freeze\(\['519-552','343'\]\)/);
+ assert.match(app,/VISIBLE_STUDY_CARGOS=Object\.freeze\(\['A13'\]\)/);
  const start=app.indexOf(' const cargoOptions=',app.indexOf('function catalogPanelFilters()'));
  const end=app.indexOf(' if(id===STUDY_ALL)',start);
  const menu=app.slice(start,end);
