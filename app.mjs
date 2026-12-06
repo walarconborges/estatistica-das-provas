@@ -3,10 +3,10 @@ import {readPdf} from './pdf-import.mjs';
 import {chosenAnswerSection,parseGridKey,questionIntegrity,declaredQuestionCount,declaredAlternativeCount,inferredAlternativeCount} from './pdf-layout.mjs';
 import {createSyncClient} from './sync-client.mjs?v=0.6.54';
 import {STUDY_CONTEXT,eligibleForList} from './study-context.mjs';
-import {CATALOGS,FOCUS_CARGOS,DEFAULT_CARGO,currentCatalog,allTopics,classifyForCargo,subjectSummary,EDITAL_SCOPE_OPTIONS,normalizeEditalScope,inEditalScope,STUDY_ALL,STUDY_CANDEIAS,ALL_STUDY_DISCIPLINES,studyAllGroup,filterStudyAllQuestions,selectedValues,integratedTopicOptions,candeiasDisciplineOptions,candeiasTopicOptions,candeiasMatches,filterCandeiasQuestions} from './edital-classification.mjs?v=0.6.53';
+import {CATALOGS,FOCUS_CARGOS,DEFAULT_CARGO,currentCatalog,allTopics,classifyForCargo,subjectSummary,EDITAL_SCOPE_OPTIONS,normalizeEditalScope,inEditalScope,STUDY_ALL,STUDY_CANDEIAS,ALL_STUDY_DISCIPLINES,studyAllGroup,filterStudyAllQuestions,selectedValues,integratedTopicOptions,candeiasDisciplineOptions,candeiasTopicOptions,candeiasMatches,filterCandeiasQuestions} from './edital-classification.mjs?v=0.6.56';
 import {splitAssertionItems} from './assertion-guide.mjs?v=0.6.37';
 import {createAnswerDisplayCache} from './answer-display-cache.mjs?v=0.6.37';
-import {renderDifficultyPie} from './difficulty-pie.mjs?v=0.6.55';
+import {renderDifficultyPie} from './difficulty-pie.mjs?v=0.6.56';
 import {lawIdForQuestion,selectLegalEvidence} from './worker/legal-knowledge.mjs';
 
 // A versão do rodapé pode ser nova enquanto o navegador usa módulos
@@ -26,11 +26,11 @@ let state;
 try{state=normalizeState(JSON.parse(localStorage.getItem(STORAGE_KEY)||'null'))}catch{state=fresh()}
 expire(state);
 // Foco exclusivo em provas de TI, sem modificar o banco sincronizado.
-const VISIBLE_STUDY_CARGOS=Object.freeze([STUDY_ALL,'505']);
-const FOCUS_DEFAULT=STUDY_ALL;
+const VISIBLE_STUDY_CARGOS=Object.freeze(['A13']);
+const FOCUS_DEFAULT='A13';
 const savedCargo=localStorage.getItem('estatistica-edital-cargo');
 const initialCargo=VISIBLE_STUDY_CARGOS.includes(savedCargo)?savedCargo:FOCUS_DEFAULT;
-let profileId=null,view='home',selectedSimId=null,currentFilter={studyArea:'original',editalCargo:initialCargo,editalScope:'dentro',matchLevel:'all'},currentPool=[],limitAvulsas=10,questionSearch='';
+let profileId=null,view='home',selectedSimId=null,currentFilter={studyArea:'original',editalCargo:initialCargo,editalScope:'dentro',matchLevel:'dentro'},currentPool=[],limitAvulsas=10,questionSearch='';
 let chartCargo=initialCargo,chartArea='';
 let latestImportMessage='';
 let statusMessage='';
@@ -216,7 +216,7 @@ function focusExam(e){
  return /\b(informatica|tecnologia (?:da|de) informacao|ti|tic|redes|computadores|computacao|sistemas|telecomunicacoes|programador(?:a)?|desenvolvedor(?:a)?|suporte tecnico|banco de dados|seguranca da informacao|infraestrutura de ti|ciencia de dados)\b/.test(role);
 }
 function focusQuestion(q){return !!q&&focusExam(exam(q.examId));}
-function focusState(){return {...state,questions:state.questions.filter(focusQuestion)};}
+function focusState(){return {...state,questions:state.questions.filter(focusQuestion).map(q=>{const cls=classifyForCargo(q,exam(q.examId),'A13');return {...q,discipline:cls.discipline,topic:cls.topic,secondary:[]};}).filter(q=>q.discipline!=='Fora do edital'&&q.discipline!=='A conferir')};}
 function focusSimulation(s){return !!s&&s.questionIds.every(id=>focusQuestion(question(id)));}
 function sim(id){return state.simulations.find(s=>s.id===id)}
 function chooseProfile(id){
@@ -246,7 +246,7 @@ function profileName(){return me()?.name||'Usuário'}
 
 let automaticAdaptationBusy=false,automaticAdaptationChecked=false;
 async function refreshAutomaticAdaptations(){
- if(!sync.isConfigured()||automaticAdaptationBusy||automaticAdaptationChecked)return;
+ if(FOCUS_DEFAULT==='A13'||!sync.isConfigured()||automaticAdaptationBusy||automaticAdaptationChecked)return;
  automaticAdaptationBusy=true;
  try{
   const response=await fetch(sync.getUrl()+'/api/auto-adapt',{method:'POST',
@@ -381,9 +381,9 @@ function flagExplanation(qid){
 
 function homeScreen(){
   const s=stats(focusState(),profileId),pending=state.simulations.filter(x=>x.profileId===profileId&&x.status==='pending'&&focusSimulation(x));
-  return `<div class="between"><div>${headline('Olá, '+profileName(),'Seu histórico e o banco de questões de TI.')}</div></div>
+  return `<div class="between"><div>${headline('Olá, '+profileName(),'IPAM — A13 · Analista Autárquico de Tecnologia da Informação.')}</div></div>
   <div class="grid four">
-  ${infoTile(n(state.questions.filter(q=>q.status==='active'&&focusQuestion(q)).length),'Questões disponíveis')}
+  ${infoTile(n(state.questions.filter(q=>q.status==='active'&&focusQuestion(q)&&classifyForCargo(q,exam(q.examId),'A13').status==='dentro').length),'Questões com correspondência direta A13')}
   ${infoTile(n(s.correct),'Acertos atuais')}
   ${infoTile(n(s.wrong),'Erros atuais')}
   ${infoTile(pct(s.rate),'Aproveitamento respondido')}
@@ -441,7 +441,7 @@ function targetProgramPanel(){
    return '<section class="program-section"><h3>Cargo '+h(key)+' — '+h(p.cargo)+'</h3>'+
     '<p class="hint">Fonte: '+h(p.annex||'Anexo IV')+' — '+h(p.edital||'edital')+'. Confira o texto completo.</p>'+
     p.sections.map(sec=>'<section class="program-section"><h3>'+h(sec.title)+'</h3>'+
-     '<p class="hint">Página(s) '+h(sec.pages)+'</p><ul>'+
+     '<p class="hint">Página(s) '+h(sec.pages)+(sec.questions?' · '+h(sec.questions)+' questões · peso '+h(sec.weight)+' · '+h(sec.questions*sec.weight)+' pontos':'')+'</p><ul>'+
      sec.topics.map(t=>'<li>'+h(t)+'</li>').join('')+'</ul></section>').join('')+'</section>';
   }).join('')+'</details>';
 }
@@ -494,7 +494,7 @@ function updateTopicChoices(form,name){
 function catalogPanelFilters(){
  const id=currentFilter.editalCargo||DEFAULT_CARGO;
  const cargoOptions='<div class="field"><label>Cargo / modo de estudo</label><select name="editalCargo">'+
-  VISIBLE_STUDY_CARGOS.map(code=>{const x=CATALOGS[code];const label=code===STUDY_ALL?'Banco geral — TI (sem edital)':code+' — '+x.cargo+' — Candeias do Jamari';return '<option value="'+h(code)+'" '+(id===code?'selected':'')+'>'+h(label)+'</option>';}).join('')+
+  VISIBLE_STUDY_CARGOS.map(code=>{const x=CATALOGS[code];const label=code+' — '+x.cargo+' — IPAM';return '<option value="'+h(code)+'" '+(id===code?'selected':'')+'>'+h(label)+'</option>';}).join('')+
   '</select></div>';
  if(id===STUDY_ALL){
   const ds=selectedValues(currentFilter.generalDisciplines||currentFilter.generalDiscipline);
@@ -687,7 +687,7 @@ function cardQuestion(q,index,scope='single',selected='',previous=null){
   const label=scope==='sim'?index+1:q.originalNumber||index+1;
   const examTitle=exam(q.examId)?.title||'';
   return `<article class="question" data-question-card="${h(q.id)}">
-  <div class="question-head"><div><div class="question-code">${h(q.code)}</div><div class="question-context">Questão ${label} · ${h(q.discipline)} / ${h(q.topic)}</div><details class="question-origin"><summary>Ver origem da questão</summary><div>${h(examTitle)}</div></details></div><div class="chips">${q.status==='annulled'?'<span class="badge wait">Anulada</span>':''}${q.status==='needs-review'?'<span class="badge wait">Revisão da extração</span>':''}${q.status==='outdated'?'<span class="badge wait">Desatualizada</span>':''}${q.originalQuestionId?'<span class="badge good">Adaptada para Candeias</span>':''}${q.confidence==='baixa'?'<span class="badge wait">Classificação incerta</span>':''}</div></div>
+  <div class="question-head"><div><div class="question-code">${h(q.code)}</div><div class="question-context">Questão ${label} · ${h(classifyForCargo(q,exam(q.examId),'A13').discipline)} / ${h(classifyForCargo(q,exam(q.examId),'A13').topic)}</div><details class="question-origin"><summary>Ver origem da questão</summary><div>${h(examTitle)}</div><div>Classificação original: ${h(q.discipline)} / ${h(q.topic)}</div></details></div><div class="chips">${q.status==='annulled'?'<span class="badge wait">Anulada</span>':''}${q.status==='needs-review'?'<span class="badge wait">Revisão da extração</span>':''}${q.status==='outdated'?'<span class="badge wait">Desatualizada</span>':''}${q.originalQuestionId?'<span class="badge good">Adaptada para Candeias</span>':''}${q.confidence==='baixa'?'<span class="badge wait">Classificação incerta</span>':''}</div></div>
   ${syllabusBadge(q)}
   ${q.contextText?`<details class="support-text${q.contextTitle?' reviewed-context':''}" ${repeatedSupportText(previous,q)?'':'open'}><summary>${repeatedSupportText(previous,q)?'Ver texto de apoio novamente (já exibido na questão anterior)':'Texto de apoio — questões '+h(q.contextRange?.join(' a ')||'')}</summary>${q.contextTitle?`<h3 class="support-title">${h(q.contextTitle)}</h3>`:""}<div class="question-body">${h(q.contextText)}</div></details>`:''}
   ${q.visualSegments&&q.pageImage?
@@ -703,7 +703,7 @@ function cardQuestion(q,index,scope='single',selected='',previous=null){
 }
 function questionsScreen(){
   const count=currentPool.length?currentPool.length:0;
-  return `${headline('Questões','Foco em TI: somente questões de provas de cargos de tecnologia. As demais continuam preservadas.')}
+  return `${headline('Questões','IPAM A13: disciplinas e assuntos do Anexo III. Questões de outras áreas preservadas.')}
   ${filterForm('questions')}
   <div class="between"><h2>${n(count)} questão(ões) selecionada(s)</h2>${count?btn('print-current','Imprimir seleção'):''}</div>
   ${count?currentPool.map((q,i)=>cardQuestion(q,i,'single','',currentPool[i-1]||null)).join(''):empty(state.questions.some(q=>q.status==='active'&&focusQuestion(q))?'Use os filtros acima para consultar as questões.':'O banco de questões ainda está vazio. Importe a primeira prova.')}`;
@@ -711,7 +711,7 @@ function questionsScreen(){
 function simScreen(){
   const pending=state.simulations.filter(s=>s.profileId===profileId&&s.status==='pending'&&focusSimulation(s));
   const finished=state.simulations.filter(s=>s.profileId===profileId&&s.status==='finished'&&focusSimulation(s)).slice(-15).reverse();
-  return `${headline('Simulados','Foco em TI: somente simulados com questões de provas da área. Os demais continuam preservados.')}
+  return `${headline('Simulados','IPAM A13: simulados conforme os assuntos do edital. Simulados anteriores preservados.')}
   ${filterForm('sim')}
   <section class="card"><h2>Pendentes (até 30 dias)</h2>
   ${pending.length?pending.map(s=>`<div class="stat-line"><div><strong>${s.questionIds.length} questões</strong><div class="small-muted">Criado em ${niceDate(s.createdAt)} · Expira em ${niceDate(s.expiresAt)}</div></div><div class="row">${btn('open-sim','Responder','primary',`data-id="${h(s.id)}"`)}${btn('mark-print','Corrigir impresso','secondary',`data-id="${h(s.id)}"`)}</div></div>`).join(''):empty('Nenhum simulado pendente.')}
@@ -726,18 +726,18 @@ function examScreen(){
   });
   const available=sets.filter(x=>x.available.length),archived=sets.filter(x=>x.archived.length);
   const archivedCount=archived.reduce((total,x)=>total+x.archived.length,0);
-  return `${headline('Provas completas','Foco em TI: somente provas de cargos de tecnologia. As demais continuam preservadas.')}
+  return `${headline('Provas completas','IPAM A13: provas de TI preservadas integralmente; consulte Questões para filtrar pelo edital.')}
   <section class="card">${available.length?available.map(({e,available:qs})=>`<div class="stat-line"><div><strong>${h(e.title)}</strong><div class="small-muted">${h(e.year)} · ${h(e.banca)} · ${h(e.orgao)} · ${qs.length} questões disponíveis${qs.some(q=>q.extractionFallback)?' · '+qs.filter(q=>q.extractionFallback).length+' em imagem para revisão':''}${e.keyStatus==='preliminar'?' · Gabarito preliminar':''}</div></div><div class="row">${btn('start-exam','Resolver','primary',`data-id="${h(e.id)}"`)}${btn('print-exam','Imprimir','secondary',`data-id="${h(e.id)}"`)}${e.pdfPath?btn('open-original-pdf','Abrir PDF original','secondary',`data-id="${h(e.id)}"`):''}</div></div>`).join(''):empty('Nenhuma prova com questões disponíveis.')}</section>
   ${archivedCount?`<details class="program-panel"><summary>Arquivo — ${archivedCount} questões em ${archived.length} provas</summary><p class="hint">Conteúdo preservado para consulta e impressão, sem novas respostas e sem participação nas estatísticas.</p>${archived.map(({e,archived:qs})=>`<div class="stat-line"><div><strong>${h(e.title)}</strong><div class="small-muted">${qs.length} questão(ões) arquivada(s)</div></div><div class="row">${btn('print-archived-exam','Imprimir arquivo','secondary',`data-id="${h(e.id)}"`)}</div></div>`).join('')}</details>`:''}`;
 }
 function statsScreen(){
   const s=stats(focusState(),profileId);
   const block=(title,rows)=>`<section class="card"><h2>${title}</h2>${rows.length?rows.map(r=>`<div class="stat-line"><div style="flex:1;min-width:0"><strong>${h(r.name)}</strong><div class="small-muted">${r.correct} acertos · ${r.wrong} erros · ${r.total} respondidas</div><div class="bar"><i style="width:${r.total?100*r.correct/r.total:0}%"></i></div></div><strong>${pct(r.total?100*r.correct/r.total:0)}</strong></div>`).join(''):empty('Ainda não há respostas para esta categoria.')}</section>`;
-  return `${headline('Estatísticas de '+profileName(),'A última resposta válida de cada questão determina a situação atual.')}
+  return `${headline('Estatísticas de '+profileName(),'IPAM A13 — a última resposta válida determina a situação atual; itens fora do edital ou sem assunto identificado não compõem o desempenho.')}
   <div class="grid four">${infoTile(n(s.total),'Questões únicas respondidas')}${infoTile(n(s.correct),'Acertos')}${infoTile(n(s.wrong),'Erros')}${infoTile(pct(s.rate),'Aproveitamento')}</div>
-  ${renderDifficultyPie(focusState(),profileId,chartCargo,chartArea,exam,VISIBLE_STUDY_CARGOS)}
+  ${renderDifficultyPie({...state,questions:state.questions.filter(focusQuestion)},profileId,chartCargo,chartArea,exam,VISIBLE_STUDY_CARGOS)}
   ${syllabusStatistics(chartCargo)}
-  <div class="grid two" style="margin-top:14px">${block('Por disciplina original',s.byDiscipline)}${block('Por assunto original',s.byTopic)}</div>
+  <div class="grid two" style="margin-top:14px">${block('Por disciplina do A13',s.byDiscipline)}${block('Por assunto do A13',s.byTopic)}</div>
   <div class="notice info">Questões em branco não entram em acertos nem em erros; questões anuladas e arquivadas não entram nas estatísticas. Uma classificação secundária aprovada poderá integrar outra estatística de assunto sem duplicar a contagem geral.</div>`;
 }
 function flagsScreen(){
@@ -1050,7 +1050,7 @@ document.addEventListener('change',e=>{
   }
   if(input.matches('select[name="editalCargo"]')){
     const next=VISIBLE_STUDY_CARGOS.includes(input.value)?input.value:FOCUS_DEFAULT;
-    currentFilter={...currentFilter,editalCargo:next,studyArea:'original',matchLevel:'all',
+    currentFilter={...currentFilter,editalCargo:next,studyArea:'original',matchLevel:'dentro',
      editalScope:'dentro',
      editalDisciplines:[],editalTopics:[],generalDisciplines:[],generalTopics:[],
      candeiasDisciplines:[],candeiasTopics:[],editalDisciplina:'',editalTopic:'',
