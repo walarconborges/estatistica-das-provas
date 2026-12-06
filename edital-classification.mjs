@@ -6,6 +6,7 @@
  * Reconhece equivalências por conteúdo; nome diferente NÃO significa "fora".
  */
 import {PROGRAM_505} from './programa-candeias-505.mjs';
+import {PROGRAM_A13,classifyA13} from './programa-ipam-a13.mjs?v=0.6.56';
 import {PROGRAM_PROFESSOR,PROFESSOR_CARGO_ID,matchProfessorNewTopic,normalizeProfessorText} from './programa-semed-professor.mjs';
 import {PROGRAM_SECRETARIA,SECRETARIA_CARGO_ID,matchSecretariaTopic,normalizeSecretariaText} from './programa-semed-secretaria.mjs';
 export const CURRENT_CARGO_202='202', CURRENT_CARGO_505='505';
@@ -73,6 +74,7 @@ export const CARGO_240={
  ]
 };
 export const CATALOGS=Object.freeze({
+ 'A13':PROGRAM_A13,
  '202':CARGO_202,
  '240':CARGO_240,
  '505':{...PROGRAM_505,id:'505',cargo:PROGRAM_505.cargo,pages:'4–5 e 7'},
@@ -80,7 +82,7 @@ export const CATALOGS=Object.freeze({
  [SECRETARIA_CARGO_ID]:PROGRAM_SECRETARIA
 });
 export const FOCUS_CARGOS=Object.freeze([PROFESSOR_CARGO_ID,SECRETARIA_CARGO_ID,'240']);
-export const DEFAULT_CARGO=PROFESSOR_CARGO_ID;
+export const DEFAULT_CARGO='A13';
 export const currentCatalog=id=>CATALOGS[String(id)]||CATALOGS[DEFAULT_CARGO];
 /** Modo transversal: só considera as disciplinas ORIGINAIS da prova.
  * Não cria um edital fictício nem aplica normas locais de Candeias.
@@ -642,7 +644,7 @@ function approximateFocusedTopic(q,exam,cargo,computed){
 /** Persistir apenas após aprovação administrativa da sinalização. */
 export function approveEdictReview(question,proposed){
  const cargo=String(proposed?.editalCargo||''),status=String(proposed?.status||'');
- if(!['202','240','505',PROFESSOR_CARGO_ID,SECRETARIA_CARGO_ID].includes(cargo)||!['dentro','fora'].includes(status))
+ if(!['A13','202','240','505',PROFESSOR_CARGO_ID,SECRETARIA_CARGO_ID].includes(cargo)||!['dentro','fora'].includes(status))
   throw Error('Parecer do edital inválido (cargo e situação são obrigatórios).');
  question.editalReview={...(question.editalReview||{}),[cargo]:{status}};
  return question;
@@ -652,7 +654,8 @@ export function approveEdictReview(question,proposed){
  * Correções explícitas só são aplicadas após aprovação da sinalização.
  * Cada cargo mantém sua própria revisão; o original permanece inalterado.
  */
-export function classifyForCargo(q,exam,cargoId='505'){
+export function classifyForCargo(q,exam,cargoId='A13'){
+ if(String(cargoId)==='A13'||!Object.hasOwn(CATALOGS,String(cargoId)))return classifyA13(q,exam);
  const cargo=['202','240','505',PROFESSOR_CARGO_ID,SECRETARIA_CARGO_ID].includes(String(cargoId))?String(cargoId):DEFAULT_CARGO;
  if(q?.sourceType==='chatgpt-cmcj-news-simulado'&&['cmcj-ro','sintero-ro'].includes(q?.newsSource)&&
     cargo!=='202'&&cargo!=='505')return {
