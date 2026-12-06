@@ -1,5 +1,5 @@
 import {outcome} from './core.mjs';
-import {CATALOGS,FOCUS_CARGOS,currentCatalog,STUDY_ALL,studyAllGroup,ALL_STUDY_DISCIPLINES,classifyForCargo} from './edital-classification.mjs';
+import {CATALOGS,FOCUS_CARGOS,currentCatalog,STUDY_ALL,studyAllGroup,ALL_STUDY_DISCIPLINES,classifyForCargo} from './edital-classification.mjs?v=0.6.56';
 
 const escapeHtml=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const percent=x=>Number(x||0).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
